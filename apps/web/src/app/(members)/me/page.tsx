@@ -29,7 +29,11 @@ import { listUserBirthdayMails } from '@/lib/birthday-mail';
 import { MessageCircle } from 'lucide-react';
 import { countUnreadForMember, listMemberThreads } from '@/lib/contact-thread';
 import { resolveMyRoomVisibility } from '@/lib/myroom-visibility';
-import { liveSubscriptionWhere } from '@/lib/subscription-status';
+import {
+  isPastDueGraceExpired,
+  liveSubscriptionWhere,
+  pastDueGraceEndsAt,
+} from '@/lib/subscription-status';
 
 export const metadata: Metadata = { title: 'マイページ' };
 export const dynamic = 'force-dynamic';
@@ -43,7 +47,8 @@ export default async function MePage() {
   const { canView: canViewMyRoom, isPreview: myRoomIsPreview } =
     await resolveMyRoomVisibility();
 
-  const [user, recentHistory, birthdayMails, contactThreads, contactUnread] = await Promise.all([
+  const [user, recentHistory, birthdayMails, contactThreads, contactUnread, pastDueSub] =
+    await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       include: {
@@ -62,6 +67,13 @@ export default async function MePage() {
     // お問い合わせ (チャット形式)。カードには件数と未読数だけ出す。
     listMemberThreads(session.user.id, 3),
     countUnreadForMember(session.user.id),
+    // 支払い遅延中の契約 (猶予期間を過ぎて無料扱いになったものも含む)。
+    // 無料扱いでも Stripe の契約は残っているため、新規加入ではなく支払い情報の更新へ案内する。
+    prisma.subscription.findFirst({
+      where: { userId: session.user.id, status: 'PAST_DUE' },
+      orderBy: { createdAt: 'desc' },
+      select: { planType: true, pastDueSince: true },
+    }),
   ]);
   const orders = recentHistory.slice(0, 5);
 
@@ -130,7 +142,7 @@ export default async function MePage() {
             {sub && (
               <span className="text-sm text-slate-600">
                 {sub.billingInterval === 'YEAR' ? '年額' : '月額'} / 状態:{' '}
-                {sub.status === 'ACTIVE' ? '有効' : sub.status}
+                {sub.status === 'ACTIVE' ? '有効' : sub.status === 'PAST_DUE' ? '支払い遅延' : sub.status}
               </span>
             )}
           </div>
@@ -139,7 +151,28 @@ export default async function MePage() {
               次回更新日: {formatJstDate(sub.currentPeriodEnd)}
             </p>
           )}
-          {plan === 'FREE' && (
+          {pastDueSub && (
+            <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+              {isPastDueGraceExpired(pastDueSub.pastDueSince) ? (
+                <>
+                  会費のお支払いが確認できなかったため、現在は無料会員として扱っています。
+                  下の「支払い情報・解約を管理」からカード情報を更新し、お支払いが完了すると
+                  {PLAN_LABELS[pastDueSub.planType as PlanTypeLiteral] ?? pastDueSub.planType}
+                  プランに自動で戻ります。
+                </>
+              ) : (
+                <>
+                  会費のお支払いができませんでした。
+                  {pastDueSub.pastDueSince
+                    ? `${formatJstDateTime(pastDueGraceEndsAt(pastDueSub.pastDueSince))} までに`
+                    : 'お早めに'}
+                  下の「支払い情報・解約を管理」からカード情報を更新してください。
+                  期限までにお支払いが確認できない場合、無料会員に切り替わります。
+                </>
+              )}
+            </div>
+          )}
+          {plan === 'FREE' && !pastDueSub && (
             <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
               現在は無料プランです。
               <Link href="/plans" className="ml-1 font-semibold underline">
@@ -147,7 +180,7 @@ export default async function MePage() {
               </Link>
             </p>
           )}
-          <ManageSubscriptionButtons hasActiveSub={Boolean(sub)} />
+          <ManageSubscriptionButtons hasActiveSub={Boolean(sub) || Boolean(pastDueSub)} />
         </CardBody>
       </Card>
 
