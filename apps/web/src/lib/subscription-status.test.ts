@@ -1,5 +1,7 @@
 import {
   isLiveSubscription,
+  isPastDueGraceExpired,
+  pastDueGraceEndsAt,
   isManualSubscription,
   liveSubscriptionWhere,
 } from './subscription-status';
@@ -51,11 +53,53 @@ describe('isLiveSubscription', () => {
   });
 });
 
+describe('支払い遅延 (PAST_DUE) の猶予 3 日', () => {
+  const base = { status: 'PAST_DUE', stripeSubscriptionId: 'sub_1', currentPeriodEnd: future };
+
+  it('猶予期限は検知から 3 日後', () => {
+    expect(pastDueGraceEndsAt(new Date('2026-12-10T03:00:00Z')).toISOString()).toBe(
+      '2026-12-13T03:00:00.000Z',
+    );
+  });
+
+  it('3 日以内は有料のまま', () => {
+    const since = new Date(now.getTime() - (3 * 24 * 60 * 60 * 1000 - 1));
+    expect(isPastDueGraceExpired(since, now)).toBe(false);
+    expect(isLiveSubscription({ ...base, pastDueSince: since }, now)).toBe(true);
+  });
+
+  it('3 日を過ぎたら無料扱い', () => {
+    const since = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
+    expect(isPastDueGraceExpired(since, now)).toBe(true);
+    expect(isLiveSubscription({ ...base, pastDueSince: since }, now)).toBe(false);
+  });
+
+  it('検知前 (pastDueSince 未記録) は有料のまま', () => {
+    expect(isLiveSubscription({ ...base, pastDueSince: null }, now)).toBe(true);
+    expect(isLiveSubscription(base, now)).toBe(true);
+  });
+
+  it('ACTIVE に戻っていれば古い pastDueSince が残っていても有料', () => {
+    expect(
+      isLiveSubscription({ ...base, status: 'ACTIVE', pastDueSince: new Date('2026-01-01') }, now),
+    ).toBe(true);
+  });
+});
+
 describe('liveSubscriptionWhere', () => {
   it('有効ステータス + 手動付与の期限切れを除く条件になる', () => {
     expect(liveSubscriptionWhere(now)).toEqual({
       status: { in: ['ACTIVE', 'TRIALING', 'PAST_DUE'] },
       NOT: { stripeSubscriptionId: { startsWith: 'manual_' }, currentPeriodEnd: { lte: now } },
+      AND: [
+        {
+          OR: [
+            { status: { not: 'PAST_DUE' } },
+            { pastDueSince: null },
+            { pastDueSince: { gt: new Date('2026-11-12T00:00:00Z') } },
+          ],
+        },
+      ],
     });
   });
 

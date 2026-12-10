@@ -554,6 +554,15 @@ model Subscription {
   scheduledPlanType    PlanType?          @map("scheduled_plan_type")
   // 予約に使用している Stripe Subscription Schedule の ID (null = スケジュール未使用)。
   stripeScheduleId     String?            @map("stripe_schedule_id")
+  // --- 支払い遅延 (PAST_DUE) の猶予管理 (lib/past-due.ts) ---
+  // 支払いに失敗して PAST_DUE になった日時 (サイトが最初に検知した時刻)。
+  // ここから PAST_DUE_GRACE_DAYS (3 日) を過ぎても支払われなければ、サイト上は無料会員として扱う。
+  // PAST_DUE でなくなったら (支払い成功・解約など) null に戻す。
+  pastDueSince              DateTime?       @map("past_due_since")
+  /// 「お支払いに失敗しました」メールを送った日時 (二重送信防止)
+  pastDueNoticeSentAt       DateTime?       @map("past_due_notice_sent_at")
+  /// 「無料会員に切り替わりました」メールを送った日時 (二重送信防止)
+  pastDueDowngradeSentAt    DateTime?       @map("past_due_downgrade_sent_at")
   createdAt            DateTime           @default(now()) @map("created_at")
   updatedAt            DateTime           @updatedAt @map("updated_at")
 
