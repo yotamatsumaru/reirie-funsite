@@ -170,6 +170,13 @@ if [ -d "$STANDALONE_WEB_DIR" ]; then
     echo "[deploy][WARN]   $WEB_DIR/.next/static not found" >&2
   fi
 
+  # 雪玉合戦の本体 (public に置かず API から配信する)
+  if [ -d "$WEB_DIR/game-assets" ]; then
+    rm -rf "$STANDALONE_WEB_DIR/game-assets"
+    cp -r "$WEB_DIR/game-assets" "$STANDALONE_WEB_DIR/game-assets"
+    echo "[deploy]   -> game-assets copied"
+  fi
+
   # public (存在する場合のみ)
   if [ -d "$WEB_DIR/public" ]; then
     rm -rf "$STANDALONE_WEB_DIR/public"

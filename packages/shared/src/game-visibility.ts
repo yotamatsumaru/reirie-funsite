@@ -38,7 +38,7 @@ export const GAME_VISIBILITY_KEY = 'game.visibility';
  * 【ゲームを追加するとき】この配列にキーを足し、GAME_VISIBILITY_ITEMS に
  * 表示情報を足すだけで、管理画面のトグルと各ゲートに自動で反映される。
  */
-export const GAME_KEYS = ['acchi', 'slot', 'memory'] as const;
+export const GAME_KEYS = ['acchi', 'slot', 'memory', 'snowball'] as const;
 
 export type GameKey = (typeof GAME_KEYS)[number];
 
@@ -67,6 +67,13 @@ export const GAME_VISIBILITY_ITEMS: {
     emoji: '🃏',
     description:
       'ミニゲーム (/me/games/memory)。REIRIE の写真でペアを揃えると Pui がもらえます。カードに使う写真はギャラリーの公開範囲に従います。',
+  },
+  {
+    key: 'snowball',
+    label: 'ReReRe RiRiRi 雪玉合戦',
+    emoji: '⛄',
+    description:
+      'ミニゲーム (/me/games/snowball)。60 秒のスコアをランキングで競います。Pui の付与はありません。',
   },
 ];
 
@@ -114,6 +121,8 @@ export const DEFAULT_GAME_VISIBILITY: GameVisibilityMap = {
    * 管理者は非公開中もプレビューで遊べる。
    */
   memory: false,
+  // 新規追加のため、管理者が確認して公開するまで非公開
+  snowball: false,
 };
 
 /** 文字列が既知のゲームキーか */

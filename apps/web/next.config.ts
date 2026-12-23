@@ -4,6 +4,19 @@ import { buildEnforcedCsp, buildReportOnlyCsp, CSP_REPORT_PATH } from './src/lib
 const cdnAssetDomain = process.env.NEXT_PUBLIC_CLOUDFRONT_ASSET_DOMAIN ?? '';
 const isProduction = process.env.NODE_ENV === 'production';
 
+const SNOWBALL_CSP = [
+  "default-src 'none'",
+  "script-src 'unsafe-inline'",
+  "style-src 'unsafe-inline' https://fonts.googleapis.com",
+  'font-src https://fonts.gstatic.com data:',
+  "img-src 'self' data: blob:",
+  'media-src data: blob:',
+  "connect-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+].join('; ');
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -11,6 +24,10 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@idol/shared', '@idol/db'],
   // EC2 + PM2 配置を想定 (standalone build)
   output: 'standalone',
+  // 雪玉合戦の本体は public に置かず API から配信するため、standalone に含める
+  outputFileTracingIncludes: {
+    '/api/me/games/snowball/play': ['./game-assets/snowball/index.html'],
+  },
   // pdfkit を Next のバンドル対象から外し、実行時に node_modules から require させる。
   //   pdfkit は標準フォントのメトリクス (js/data/*.afm) を
   //   `fs.readFileSync(__dirname + '/data/Helvetica.afm')` のように
@@ -77,6 +94,17 @@ const nextConfig: NextConfig = {
                 },
                 { key: 'Reporting-Endpoints', value: `csp="${CSP_REPORT_PATH}"` },
               ]
+            : []),
+        ],
+      },
+      // 雪玉合戦のページだけ、埋め込みの音声 (data:) と Google Fonts を許可する。
+      // 外部への通信は禁止する。同じキーは後に書いた方が優先される。
+      {
+        source: '/api/me/games/snowball/play',
+        headers: [
+          { key: 'Content-Security-Policy', value: SNOWBALL_CSP },
+          ...(isProduction
+            ? [{ key: 'Content-Security-Policy-Report-Only', value: SNOWBALL_CSP }]
             : []),
         ],
       },
