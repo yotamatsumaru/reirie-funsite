@@ -36,6 +36,10 @@ export async function register() {
         './lib/manual-subscription-expiry'
       );
       startManualSubscriptionExpiryScheduler();
+
+      // 支払い失敗 (PAST_DUE) の通知メールと、3 日経過後の «無料扱い» 通知
+      const { startPastDueScheduler } = await import('./lib/past-due');
+      startPastDueScheduler();
     }
   }
 }

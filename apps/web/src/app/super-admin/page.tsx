@@ -38,6 +38,7 @@ type Sub = {
   status: string;
   stripeSubscriptionId: string;
   currentPeriodEnd: Date;
+  pastDueSince: Date | null;
   createdAt: Date;
 };
 

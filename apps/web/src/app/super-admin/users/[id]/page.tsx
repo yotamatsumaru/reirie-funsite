@@ -18,6 +18,7 @@ import { WarningPanel, type WarningItem } from './warning-panel';
 import { EmailChangePanel } from './email-change-panel';
 import { PromoPanel } from './promo-panel';
 import { SubscriptionPanel } from './subscription-panel';
+import { isPastDueGraceExpired, pastDueGraceEndsAt } from '@/lib/subscription-status';
 import { getMemberRank } from '@/lib/membership-rank';
 import { getMemberRankTiers } from '@/lib/app-setting';
 import { safeGetPromoUntil } from '@/lib/points';
@@ -201,7 +202,16 @@ export default async function SuperAdminUserDetailPage({
               <Field label="保有 Pui" value={`${user.pui.toLocaleString()}`} />
               <Field
                 label="サブスクリプション"
-                value={subscription ? `${subscription.planType} (${subscription.status})` : 'なし'}
+                value={
+                  subscription
+                    ? `${subscription.planType} (${subscription.status})` +
+                      (subscription.status === 'PAST_DUE' && subscription.pastDueSince
+                        ? isPastDueGraceExpired(subscription.pastDueSince)
+                          ? ` — 支払い遅延 ${formatDateTime(subscription.pastDueSince)}〜 / 3日経過のため無料扱い`
+                          : ` — 支払い遅延 ${formatDateTime(subscription.pastDueSince)}〜 / ${formatDateTime(pastDueGraceEndsAt(subscription.pastDueSince))} まで猶予`
+                        : '')
+                    : 'なし'
+                }
               />
               <Field
                 label="ログイン失敗回数"
