@@ -1,4 +1,4 @@
-/** /super-admin/game-settings/snowball — 雪玉合戦のスコア確認と削除。 */
+/** /super-admin/game-settings/snowball — 雪玉合戦のサムネイル設定と、スコア確認・削除。 */
 import type { Metadata } from 'next';
 import { prisma } from '@idol/db';
 import { gameThumbnailSlot, type SiteImageSlot } from '@idol/shared';
@@ -25,13 +25,15 @@ export default async function SnowballSettingsPage() {
 
   return (
     <main>
-      <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">雪玉合戦のスコア</h1>
+      <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">雪玉合戦</h1>
       <SuperAdminWriteGate silent>
         <GameThumbnailClient
           slot={THUMBNAIL_SLOT}
+          defaultUrl="/images/games/snowball.webp"
           initial={thumb ? { ...thumb, updatedAt: thumb.updatedAt.toISOString() } : null}
         />
       </SuperAdminWriteGate>
+      <h2 className="mt-8 text-base font-bold text-slate-900">スコア</h2>
       <p className="mt-1 text-sm text-slate-500">
         高い順に 100 件。不自然な記録は削除すると、ランキングから消えます。
       </p>

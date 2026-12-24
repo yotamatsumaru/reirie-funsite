@@ -32,9 +32,12 @@ function fmtSize(bytes: number | null): string {
 export function GameThumbnailClient({
   slot,
   initial,
+  defaultUrl,
 }: {
   slot: SiteImageSlot;
   initial: GameThumbnailItem | null;
+  /** 未設定のときゲーム一覧に出る標準画像 (あるゲームのみ) */
+  defaultUrl?: string;
 }) {
   const [item, setItem] = useState<GameThumbnailItem | null>(initial);
   const [busy, setBusy] = useState(false);
@@ -101,6 +104,9 @@ export function GameThumbnailClient({
             {item ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={item.url} alt="サムネイル" className="h-full w-full object-cover" />
+            ) : defaultUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={defaultUrl} alt="標準のサムネイル" className="h-full w-full object-cover" />
             ) : (
               <span className="text-xs text-slate-400">未設定 (絵文字表示)</span>
             )}
@@ -115,7 +121,7 @@ export function GameThumbnailClient({
               </>
             ) : (
               <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
-                未設定
+                {defaultUrl ? '標準の画像を表示中' : '未設定'}
               </span>
             )}
             <input
