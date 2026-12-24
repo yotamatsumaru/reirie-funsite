@@ -1,14 +1,21 @@
 /** /super-admin/game-settings/snowball — 雪玉合戦のスコア確認と削除。 */
 import type { Metadata } from 'next';
 import { prisma } from '@idol/db';
+import { gameThumbnailSlot, type SiteImageSlot } from '@idol/shared';
 import { requireSuperAdminView } from '@/auth';
+import { SuperAdminWriteGate } from '@/components/admin/SuperAdminReadOnly';
+import { listSiteImages } from '@/lib/site-image';
+import { GameThumbnailClient } from '../game-thumbnail-client';
 import { DeleteScoreButton } from './delete-score-button';
 
 export const metadata: Metadata = { title: '雪玉合戦 | Super Admin' };
 export const dynamic = 'force-dynamic';
 
+const THUMBNAIL_SLOT = gameThumbnailSlot('snowball') as SiteImageSlot;
+
 export default async function SnowballSettingsPage() {
   await requireSuperAdminView();
+  const thumb = (await listSiteImages()).find((s) => s.slot === THUMBNAIL_SLOT);
   const plays = await prisma.snowballPlay.findMany({
     where: { score: { not: null } },
     orderBy: [{ score: 'desc' }, { finishedAt: 'asc' }],
@@ -19,6 +26,12 @@ export default async function SnowballSettingsPage() {
   return (
     <main>
       <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">雪玉合戦のスコア</h1>
+      <SuperAdminWriteGate silent>
+        <GameThumbnailClient
+          slot={THUMBNAIL_SLOT}
+          initial={thumb ? { ...thumb, updatedAt: thumb.updatedAt.toISOString() } : null}
+        />
+      </SuperAdminWriteGate>
       <p className="mt-1 text-sm text-slate-500">
         高い順に 100 件。不自然な記録は削除すると、ランキングから消えます。
       </p>
