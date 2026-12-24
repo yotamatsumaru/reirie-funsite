@@ -9,6 +9,7 @@ export * from './stripe-mode';
 export * from './site-section-visibility';
 export * from './mero';
 export * from './game-visibility';
+export * from './snowball';
 export * from './myroom-furniture';
 export * from './myroom-layout';
 export * from './product-variant-label';

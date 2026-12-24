@@ -30,4 +30,10 @@ export const GAME_SETTINGS_GAMES: GameSettingsEntry[] = [
     emoji: '🎰',
     description: '出玉設定 (当選確率 1〜6)・サムネイルの設定。',
   },
+  {
+    slug: 'snowball',
+    title: '雪玉合戦',
+    emoji: '⛄',
+    description: 'ランキングの確認と、不正なスコアの削除。',
+  },
 ];

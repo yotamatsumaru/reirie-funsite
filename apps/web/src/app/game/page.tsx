@@ -81,6 +81,16 @@ const MINI_GAMES: {
     ],
     requiresAuth: true,
   },
+  {
+    slug: 'snowball',
+    title: 'ReReRe RiRiRi 雪玉合戦',
+    emoji: '⛄',
+    href: '/me/games/snowball',
+    description: '60秒の雪玉合戦スコアアタック! ランキングで競おう (Pui の付与はありません)。',
+    themeColor: '#dbeafe',
+    badges: ['ランキング', '60秒', '無料'],
+    requiresAuth: true,
+  },
 ];
 
 export default async function GameTopPage() {

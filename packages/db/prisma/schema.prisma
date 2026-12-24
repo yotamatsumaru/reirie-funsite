@@ -415,6 +415,7 @@ model User {
   updatedAt               DateTime  @updatedAt @map("updated_at")
 
   accounts        Account[]
+  snowballPlays   SnowballPlay[]
   sessions        Session[]
   subscriptions   Subscription[]
   orders          Order[]
@@ -2553,4 +2554,22 @@ model NewsletterMailLog {
   @@unique([issueKey, kind, userId])
   @@index([issueKey, kind])
   @@map("newsletter_mail_logs")
+}
+
+/// 雪玉合戦の 1 プレイ。開始時に作り、結果が届いたら score を入れる。
+model SnowballPlay {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  startedAt  DateTime  @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+  score      Int?
+  /// 結果が届いた時点の JST の "YYYY-MM" (月間ランキング用)
+  month      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+  @@index([month, score])
+  @@index([score])
+  @@map("snowball_plays")
 }
