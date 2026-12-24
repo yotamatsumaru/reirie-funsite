@@ -9171,6 +9171,8 @@
 
       /* りりりの手元：A4画像を画面下端に大きく配置。
          待機時はゆっくり上下動、移動時は小刻みに揺れ、投擲時は少し持ち上がる */
+      function handsWidth() { return W > H ? Math.min(W * 1.06, H * 1.1) : W * 1.06; }
+
       function drawRiririHands() {
         if (!sprHands.ready) return;
         if (state !== "playing" && state !== "countdown") return;
@@ -9180,7 +9182,7 @@
         else bobY = Math.sin(tNow * 1.6) * H * 0.008;
         var throwExt = player.throwAnim > 0 ? Math.sin(clamp(player.throwAnim, 0, 1) * Math.PI) : 0;
         var swayX = clamp(-player.vx * 0.6, -W * 0.02, W * 0.02);
-        var iw = W * 1.06;                 // 画像は正方形・下部に手と耳
+        var iw = handsWidth();             // 画像は正方形・下部に手と耳
         var ih = iw;
         var ix = W / 2 - iw / 2 + iw * 0.04 + swayX;
         var iy = H - ih + bobY - throwExt * ih * 0.055 + (aiming ? -ih * 0.015 : 0);
@@ -9204,7 +9206,7 @@
       function drawAim() {
         if (!aiming || state !== "playing") return;
         // 手元の雪玉位置（画面下・右寄り）から照準中心へのガイド点線
-        var sx = W * 0.66, sy = H * 0.86;
+        var sx = W > H ? W / 2 + handsWidth() * 0.15 : W * 0.66, sy = W > H ? H - handsWidth() * 0.19 : H * 0.86;
         ctx.fillStyle = "rgba(255,255,255,.75)";
         for (var i = 1; i < 7; i++) {
           var t = i / 7;

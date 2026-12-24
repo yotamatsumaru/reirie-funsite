@@ -8,6 +8,7 @@
   1. 楽曲の形式指定を audio/mpeg に修正 (元のままだと再生できない)
   2. 画像を PNG から WebP に変換して軽量化
   3. プレイ開始と結果を親ページ (ランキング) へ通知する
+  4. 横長の画面 (PC) で手元の雪玉が大きくなりすぎないようにする
 差し込み位置が見つからない場合はエラーで止まる。
 """
 import base64
@@ -54,6 +55,23 @@ def main() -> None:
         'updateBestRank(score);\n        '
         + notify % '{ type: "snowball:result", score: score, mode: gameMode }'
         + '\n',
+    )
+    # 手元の大きさは画面の横幅基準のため、横長の画面では高さで上限をかける (縦長は元のまま)
+    html = replace_once(
+        html,
+        'var iw = W * 1.06;                 // 画像は正方形・下部に手と耳',
+        'var iw = handsWidth();             // 画像は正方形・下部に手と耳',
+    )
+    html = replace_once(
+        html,
+        'function drawRiririHands() {',
+        'function handsWidth() { return W > H ? Math.min(W * 1.06, H * 1.1) : W * 1.06; }\n\n      function drawRiririHands() {',
+    )
+    # 照準の点線の始点も、手元の雪玉の位置に合わせる
+    html = replace_once(
+        html,
+        'var sx = W * 0.66, sy = H * 0.86;',
+        'var sx = W > H ? W / 2 + handsWidth() * 0.15 : W * 0.66, sy = W > H ? H - handsWidth() * 0.19 : H * 0.86;',
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html, encoding='utf-8')

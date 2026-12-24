@@ -43,6 +43,8 @@ const MINI_GAMES: {
   themeColor: string;
   badges: string[];
   requiresAuth: boolean;
+  /** 管理画面でサムネイル未設定のときに表示する画像 */
+  defaultThumbnail?: string;
 }[] = [
   {
     slug: 'acchi',
@@ -90,6 +92,7 @@ const MINI_GAMES: {
     themeColor: '#dbeafe',
     badges: ['ランキング', '60秒', '無料'],
     requiresAuth: true,
+    defaultThumbnail: '/images/games/snowball.webp',
   },
 ];
 
@@ -139,9 +142,9 @@ export default async function GameTopPage() {
             const href = g.requiresAuth && !isAuthenticated
               ? `/signin?next=${encodeURIComponent(g.href)}`
               : g.href;
-            const thumbnailUrl = (siteImageMap as Record<string, string | undefined>)[
-              gameThumbnailSlot(g.slug)
-            ];
+            const thumbnailUrl =
+              (siteImageMap as Record<string, string | undefined>)[gameThumbnailSlot(g.slug)] ??
+              g.defaultThumbnail;
             return (
               <Link key={g.slug} href={href} className="group block">
                 <Card className="h-full overflow-hidden transition-shadow hover:shadow-lg">
