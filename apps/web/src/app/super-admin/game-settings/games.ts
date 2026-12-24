@@ -34,6 +34,6 @@ export const GAME_SETTINGS_GAMES: GameSettingsEntry[] = [
     slug: 'snowball',
     title: '雪玉合戦',
     emoji: '⛄',
-    description: 'ランキングの確認と、不正なスコアの削除。',
+    description: 'ランキングの確認・不正なスコアの削除・サムネイルの設定。',
   },
 ];
