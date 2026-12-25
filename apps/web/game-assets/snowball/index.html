@@ -5253,7 +5253,7 @@
 
       function startCountdown(mode) {
         ensureAudio();
-        if (window.parent !== window) window.parent.postMessage({ type: "snowball:start" }, window.location.origin);
+        if (window.parent !== window) window.parent.postMessage({ type: "snowball:start", mode: mode || selectedMode }, window.location.origin);
         gameMode = mode || selectedMode;
         selectedMode = gameMode;
         selectMode(gameMode);

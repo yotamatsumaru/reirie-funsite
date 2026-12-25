@@ -2565,6 +2565,8 @@ model SnowballPlay {
   score      Int?
   /// 結果が届いた時点の JST の "YYYY-MM" (月間ランキング用)
   month      String?
+  /// "timed" | "endless" (統計用)
+  mode       String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

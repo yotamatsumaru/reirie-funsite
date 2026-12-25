@@ -31,7 +31,7 @@ export function SnowballClient({ initial }: { initial: Rankings }) {
     if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
     if (e.data?.type === 'snowball:start') {
       setStatus('');
-      playId.current = post(`${API}/start`).then(
+      playId.current = post(`${API}/start`, { mode: e.data.mode }).then(
         (r) => r.playId as string,
         () => null,
       );

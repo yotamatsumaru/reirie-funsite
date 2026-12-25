@@ -1,4 +1,4 @@
-/** /super-admin/game-settings/snowball — 雪玉合戦のサムネイル設定と、スコア確認・削除。 */
+/** /super-admin/game-settings/snowball — 雪玉合戦のサムネイル設定、統計、スコア確認・削除。 */
 import type { Metadata } from 'next';
 import { prisma } from '@idol/db';
 import { gameThumbnailSlot, type SiteImageSlot } from '@idol/shared';
@@ -7,6 +7,7 @@ import { SuperAdminWriteGate } from '@/components/admin/SuperAdminReadOnly';
 import { listSiteImages } from '@/lib/site-image';
 import { GameThumbnailClient } from '../game-thumbnail-client';
 import { DeleteScoreButton } from './delete-score-button';
+import { SnowballStatsSection } from './stats-section';
 
 export const metadata: Metadata = { title: '雪玉合戦 | Super Admin' };
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,7 @@ export default async function SnowballSettingsPage() {
           initial={thumb ? { ...thumb, updatedAt: thumb.updatedAt.toISOString() } : null}
         />
       </SuperAdminWriteGate>
+      <SnowballStatsSection />
       <h2 className="mt-8 text-base font-bold text-slate-900">スコア</h2>
       <p className="mt-1 text-sm text-slate-500">
         高い順に 100 件。不自然な記録は削除すると、ランキングから消えます。
