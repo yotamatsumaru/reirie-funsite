@@ -47,7 +47,7 @@ def main() -> None:
         html,
         'function startCountdown(mode) {\n        ensureAudio();',
         'function startCountdown(mode) {\n        ensureAudio();\n        '
-        + notify % '{ type: "snowball:start" }',
+        + notify % '{ type: "snowball:start", mode: mode || selectedMode }',
     )
     html = replace_once(
         html,
